@@ -1,0 +1,22 @@
+// berni.com.br publicado como Cloudflare Worker só com arquivos estáticos (sem script, sem custo).
+// O site é HTML puro, sem build: os arquivos saem da raiz do repositório, menos o que está em
+// /.assetsignore (esta pasta, .git, .github e .wrangler). Publicar, de um checkout limpo da main:
+//   npx wrangler@4 deploy -c infra/cloudflare/site.jsonc
+// Depois, conferir que a config não foi junto: https://berni.com.br/infra/cloudflare/site.jsonc
+// tem de dar 404 (o "Read N files" do wrangler conta antes do .assetsignore, não serve de prova).
+// Na zona berni.com.br (Cloudflare), regras de redirect que reproduzem a DigitalOcean:
+// www.berni.com.br/* -> 301 berni.com.br, /pilot* -> 301 / e http -> https.
+// A raiz é um CNAME achatado com proxy; a rota abaixo leva o tráfego ao Worker.
+{
+  "name": "berni-com-br",
+  "account_id": "9cf3f2086ce7e36fecf6d1d93ed3ac80",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../..",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [{ "pattern": "berni.com.br/*", "zone_name": "berni.com.br" }]
+}
